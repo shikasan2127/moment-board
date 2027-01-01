@@ -1,10 +1,16 @@
-// 画面切り替え・自動スクロールなどの表示チューニング値を一箇所に集約する。
+// 表示のチューニング値を一箇所に集約する。
 
-/** 画面1（活動）⇄ 画面2（在室予測）の切り替え間隔 */
-export const SCREEN_CYCLE_MS = 15 * 1000
+/** 表示データを取りに行く間隔。毎分の 5 秒過ぎに取る（H:00 の通知を遅れずに拾うため） */
+export const POLL_INTERVAL_MS = 60 * 1000
 
-/** 時間帯枠の自動スクロール間隔 */
-export const AUTO_SCROLL_MS = 4 * 1000
+/** 毎分の何ミリ秒過ぎに取るか（slackbot が毎分の判定を終えてから取るため） */
+export const POLL_OFFSET_MS = 5 * 1000
+
+/** 列に並べる人のアイコンの最大数。これを超えた分は「+N」にまとめる */
+export const MEMBER_LIMIT = 8
+
+/** 今行われている活動の参加者のアイコンの最大数 */
+export const ONGOING_MEMBER_LIMIT = 6
 
 /** 通知画面を出しておく時間（動画の長さと同じ 30 秒） */
 export const NOTICE_DURATION_MS = 30 * 1000

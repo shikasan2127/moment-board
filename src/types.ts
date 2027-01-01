@@ -1,45 +1,45 @@
 // 表示データの型定義。stay-watch-slackbot の GET /api/board のレスポンスと対応する。
 
-/** 人物1件（メンバー・在室予測者共通） */
+/** 人物1件（参加できそうな人・活動の参加者） */
 export interface BoardPerson {
   name: string
   avatarUrl: string
 }
 
-/** 活動1件（その時間帯に成立しそうな活動） */
-export interface BoardActivity {
+/** 活動1件（おすすめの活動・通知の活動） */
+export interface BoardIcon {
   id: number
   name: string
   /** 活動ロゴ画像URL。未登録の場合は null */
   imageUrl: string | null
-  /** 成立に必要な最低人数 */
-  minNumber: number
-  /** その時間帯に在室していそうで、かつ関心のあるメンバー */
+}
+
+/** 今行われている活動1件（実績） */
+export interface BoardOngoing extends BoardIcon {
+  /** 始まった時刻 "HH:MM" */
+  startedAt: string
+  /** 参加者（途中で加わった人も） */
   members: BoardPerson[]
 }
 
-/** タイムライン1時間ぶんの表示データ */
-export interface BoardHour {
+/** 1時間ぶんの列 */
+export interface BoardColumn {
   /** 時（JST、0〜23） */
   hour: number
-  /** この時間に在室していそうな人一覧 */
-  people: BoardPerson[]
-  /** この時間に成立しそうな活動一覧 */
-  activities: BoardActivity[]
-}
-
-/** 現在の在室情報 */
-export interface BoardPresence {
+  /** 今の時間帯の列なら true */
+  isNow: boolean
+  /** 帯の段（0〜3）。遊びの実施中の確率を 0.10・0.20・0.30 で区切ったもの */
+  playLevel: number
+  /** おすすめの活動（最大3件） */
+  recommended: BoardIcon[]
+  /** 遊びに参加できそうな人 */
   members: BoardPerson[]
+  /** 今行われている活動。今の列だけで、ほかの列は空 */
+  ongoing: BoardOngoing[]
 }
 
-/** 通知に載せる活動1件（おすすめの活動） */
-export interface BoardNoticeActivity {
-  id: number
-  name: string
-  /** 活動ロゴ画像URL。未登録の場合は null */
-  imageUrl: string | null
-}
+/** 通知に載せる活動（おすすめの活動と同じ形） */
+export type BoardNoticeActivity = BoardIcon
 
 /**
  * 通知1件。stay-watch-slackbot が「鳴らす」と決めたときだけ返す。
@@ -58,10 +58,10 @@ export interface BoardNotice {
 
 /** 画面全体に渡す表示データ */
 export interface BoardData {
+  /** データ生成時点の現在時刻 "HH:MM"（画面では実時計で上書きする） */
   currentTime: string
-  presence: BoardPresence
-  /** 現在時刻から最大4時間ぶんのタイムライン（1時間ごと） */
-  hours: BoardHour[]
-  /** 通知。出さないときは null または省略（今の API は返さない） */
+  /** 今の時刻から最大4時間ぶん（11〜19時）の列。夜間は空 */
+  hours: BoardColumn[]
+  /** 通知。出さないときは null */
   notice?: BoardNotice | null
 }

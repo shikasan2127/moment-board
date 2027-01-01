@@ -44,17 +44,15 @@ function write(key: string, value: string): void {
 
 /**
  * テスト用の通知を、今の表示データから作る。
- * 次の時間帯（なければ今の時間帯）の活動と人を使う。
- * 今の API は通知用の「おすすめの活動」を返さないので、活動一覧で代用する。
+ * 今の時間帯（なければ次の時間帯）のおすすめの活動と参加できそうな人を使う。
  */
 function buildTestNotice(data: BoardData | null): BoardNotice {
-  const hour = data?.hours[1] ?? data?.hours[0]
-  const nextHour = hour?.hour ?? (new Date().getHours() + 1) % 24
+  const col = data?.hours[0]
   return {
     id: `test-${Date.now()}`,
-    hour: nextHour,
-    activities: (hour?.activities ?? []).slice(0, 3).map(({ id, name, imageUrl }) => ({ id, name, imageUrl })),
-    members: hour?.people ?? [],
+    hour: col?.hour ?? new Date().getHours(),
+    activities: col?.recommended ?? [],
+    members: col?.members ?? [],
   }
 }
 

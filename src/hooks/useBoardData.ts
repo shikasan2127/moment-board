@@ -3,9 +3,7 @@ import { useClock } from './useClock'
 import { mockBoardData } from '../mockData'
 import { fetchBoardData } from '../api/board'
 import type { BoardData } from '../types'
-
-/** ポーリング間隔（5分） */
-const POLL_INTERVAL_MS = 5 * 60 * 1000
+import { POLL_INTERVAL_MS, POLL_OFFSET_MS } from '../config'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
@@ -21,8 +19,8 @@ export interface BoardState {
 /**
  * 画面に表示するデータを返すフック（データ取得の唯一の窓口）。
  *
- * stay-watch-slackbot の GET /api/board（在室者を含む）を
- * 5分間隔でポーリングする。取得失敗時は最後に成功したデータを
+ * stay-watch-slackbot の GET /api/board を毎分（毎分の POLL_OFFSET_MS 過ぎ）に取る。
+ * H:00 の通知や、活動が始まったことを 1 分以内に出すため。取得失敗時は最後に成功したデータを
  * 保持したまま status を 'error' にする（共有モニターを真っ暗にしない）。
  *
  * VITE_USE_MOCK=true のときは従来どおりモックデータを返す。
@@ -56,11 +54,19 @@ export function useBoardData(): BoardState {
     }
 
     load()
-    const timer = setInterval(load, POLL_INTERVAL_MS)
+    // 次の「毎分の POLL_OFFSET_MS 過ぎ」にそろえてから、毎分取る
+    let timer: ReturnType<typeof setInterval> | undefined
+    const now = Date.now()
+    const untilAligned = (POLL_INTERVAL_MS - (now % POLL_INTERVAL_MS) + POLL_OFFSET_MS) % POLL_INTERVAL_MS
+    const first = setTimeout(() => {
+      load()
+      timer = setInterval(load, POLL_INTERVAL_MS)
+    }, untilAligned)
     return () => {
       cancelled = true
       controller.abort()
-      clearInterval(timer)
+      clearTimeout(first)
+      if (timer) clearInterval(timer)
     }
   }, [])
 
