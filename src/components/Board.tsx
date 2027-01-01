@@ -2,6 +2,8 @@ import { useBoardData } from '../hooks/useBoardData'
 import { useAutoReload } from '../hooks/useAutoReload'
 import { useNightMode } from '../hooks/useNightMode'
 import { useScreenCycle } from '../hooks/useScreenCycle'
+import { useNotice } from '../hooks/useNotice'
+import { NoticeOverlay } from './NoticeOverlay'
 import { Header } from './Header'
 import { HourGrid } from './HourGrid'
 
@@ -11,6 +13,7 @@ export function Board() {
   useAutoReload()
   const isNight = useNightMode()
   const screenMode = useScreenCycle()
+  const { notice, close } = useNotice(data)
 
   // 初回取得前はスケルトン表示
   if (!data) {
@@ -40,6 +43,8 @@ export function Board() {
           <HourGrid hours={data.hours} mode={screenMode} />
         )}
       </div>
+
+      {notice && <NoticeOverlay key={notice.id} notice={notice} onClose={close} />}
     </div>
   )
 }
