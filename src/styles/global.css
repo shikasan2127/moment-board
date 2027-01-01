@@ -59,165 +59,228 @@ body {
   opacity: 1;
 }
 
-/* ====== ヘッダー ====== */
-.board-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(6px, 0.6vw, 10px);
-}
 
-.board-title {
-  margin: 0;
-  font-size: clamp(28px, 3.4vw, 56px);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.board-clock {
-  font-size: clamp(28px, 3.4vw, 56px);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent-strong);
-}
-
-.header-presence {
-  display: flex;
-  align-items: center;
-  gap: clamp(6px, 0.6vw, 10px);
-}
-
-.header-presence-label {
-  font-size: clamp(16px, 1.8vw, 30px);
-  font-weight: 700;
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
-/* ====== 時間帯の列グリッド（列数は可変。HourGrid がインラインstyleで指定） ====== */
-.board-screen {
+/* ====== 時間帯の列と帯 ====== */
+.timeline {
+  --gap: clamp(8px, 1vw, 14px);
+  --head-h: clamp(52px, 6vw, 92px);
+  --band-h: clamp(34px, 3.6vw, 56px);
+  --band-space: clamp(10px, 1.2vw, 18px);
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
-  animation: board-screen-fade-in 0.6s ease;
 }
 
-@keyframes board-screen-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.board-grid {
+.timeline-cols {
   flex: 1;
   display: grid;
-  gap: clamp(8px, 1vw, 14px);
+  gap: var(--gap);
   min-height: 0;
 }
 
-/* ====== 時間帯の列 ====== */
-.time-block {
+.hour-col {
   background: var(--panel);
   border: 1.5px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: clamp(14px, 1.8vw, 28px);
+  padding: 0 clamp(12px, 1.4vw, 22px) clamp(12px, 1.4vw, 22px);
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.2vw, 18px);
   overflow: hidden;
   min-height: 0;
 }
 
-.time-block--now {
+.hour-col--now {
   background: var(--panel-now);
   border-color: var(--accent);
   box-shadow: 0 6px 20px rgba(240, 155, 31, 0.18);
 }
 
-.time-block-header {
+.hour-col-header {
+  flex: none;
+  height: var(--head-h);
   display: flex;
-  align-items: baseline;
-  gap: clamp(6px, 0.8vw, 12px);
-  flex-wrap: wrap;
-  border-bottom: 1.5px dashed var(--line);
-  padding-bottom: clamp(6px, 0.7vw, 10px);
-}
-
-.time-block-label {
-  font-size: clamp(36px, 4.2vw, 68px);
+  align-items: center;
+  font-size: clamp(30px, 3.4vw, 56px);
   font-weight: 800;
+  white-space: nowrap;
 }
 
-.time-block-range {
-  font-size: clamp(16px, 1.8vw, 28px);
-  color: var(--ink-soft);
+.hour-col-now {
+  font-size: 0.6em;
+  color: var(--accent-strong);
 }
 
-/* ====== スクロール枠（活動一覧・メンバー一覧 共通） ====== */
-.time-block-scroll {
+/* 帯が重なる場所の余白 */
+.hour-col-band-space {
+  flex: none;
+  height: calc(var(--band-h) + var(--band-space));
+}
+
+.hour-col-body {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.2vw, 18px);
 }
 
-.scroll-panel {
-  height: 100%;
-  overflow-y: auto;
-  scroll-behavior: smooth;
-  scrollbar-width: none; /* Firefox */
+/* 列をまたぐ帯。各区間は下の列と同じ幅で、列のすき間は隣どうしで半分ずつ埋める */
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--head-h);
+  height: var(--band-h);
+  display: grid;
+  gap: var(--gap);
+  pointer-events: none;
 }
 
-.scroll-panel::-webkit-scrollbar {
-  display: none; /* Chrome/Safari。キオスク表示でスクロールバーを常に隠す */
+.band-seg {
+  position: relative;
+  margin-right: calc(var(--gap) / -2);
+  margin-left: calc(var(--gap) / -2);
 }
 
-/* ====== 活動 ====== */
-.activity-list {
+.band-seg:first-child {
+  margin-left: 0;
+  border-radius: 10px 0 0 10px;
+}
+
+.band-seg:last-child {
+  margin-right: 0;
+  border-radius: 0 10px 10px 0;
+}
+
+.band-seg:only-child {
+  border-radius: 10px;
+}
+
+.band-seg--0 {
+  background: #efeae2;
+}
+
+.band-seg--1 {
+  background: #e1f5ee;
+}
+
+.band-seg--2 {
+  background: #9fe1cb;
+}
+
+.band-seg--3 {
+  background: #5dcaa5;
+}
+
+.band-label {
+  position: absolute;
+  left: clamp(10px, 1vw, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: clamp(14px, 1.4vw, 22px);
+  font-weight: 700;
+  color: #04342c;
+  white-space: nowrap;
+}
+
+.band-now {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #04342c;
+  border-radius: 2px;
+}
+
+/* ====== おすすめの活動・今行われている活動 ====== */
+.icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 0.9vw, 14px);
+}
+
+.activity-icon {
+  width: clamp(64px, 6.6vw, 110px);
+  height: clamp(64px, 6.6vw, 110px);
+  border-radius: 14px;
+  object-fit: cover;
+  background: #fff;
+  border: 1.5px solid var(--line);
+}
+
+.activity-icon--text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: #faece7;
+  border-color: #f5c4b3;
+  color: #712b13;
+  font-size: clamp(13px, 1.3vw, 20px);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  word-break: break-all;
+}
+
+.ongoing-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 1.4vw, 22px);
+  gap: clamp(8px, 0.9vw, 14px);
 }
 
-.activity-card {
+.ongoing-card {
+  background: #eeedfe;
+  border-radius: 12px;
+  padding: clamp(8px, 0.9vw, 14px);
   display: flex;
   flex-direction: column;
-  gap: clamp(6px, 0.8vw, 10px);
-  padding-bottom: clamp(10px, 1.2vw, 18px);
-  border-bottom: 1.5px dashed var(--line);
+  gap: clamp(6px, 0.6vw, 10px);
 }
 
-.activity-card:last-child {
-  border-bottom: none;
-}
-
-.activity-card-header {
+.ongoing-card-title {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 1vw, 16px);
+  gap: clamp(6px, 0.6vw, 10px);
+  color: #3c3489;
 }
 
-.activity-logo {
-  flex: 0 0 auto;
-  width: clamp(80px, 9vw, 140px);
-  height: clamp(80px, 9vw, 140px);
-  border-radius: 16px;
+.ongoing-card-logo {
+  width: clamp(28px, 2.6vw, 44px);
+  height: clamp(28px, 2.6vw, 44px);
+  border-radius: 8px;
   object-fit: cover;
-  background: var(--bg);
-  border: 1.5px solid var(--line);
 }
 
-.activity-logo--placeholder {
-  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+.ongoing-card-name {
+  font-size: clamp(18px, 1.9vw, 32px);
+  font-weight: 800;
+}
+
+.ongoing-card-time {
+  font-size: clamp(14px, 1.4vw, 22px);
+  font-variant-numeric: tabular-nums;
+}
+
+.hour-col-members {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hour-col-members-label {
+  font-size: clamp(13px, 1.2vw, 18px);
+  color: var(--ink-soft);
 }
 
 
-.activities-empty,
+
 .people-empty {
   margin: 0;
   color: var(--ink-soft);
@@ -255,75 +318,24 @@ body {
   white-space: nowrap;
 }
 
-/* ====== フッター ====== */
-.board-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: clamp(7px, 0.8vw, 12px) clamp(12px, 1.3vw, 20px);
-  background: var(--panel);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+
+.person-grid--small .avatar {
+  width: clamp(38px, 3.8vw, 60px);
 }
 
-.presence {
-  display: flex;
-  align-items: center;
-  gap: clamp(8px, 1vw, 14px);
+.person-grid--small .avatar-name {
+  font-size: clamp(10px, 0.9vw, 14px);
 }
 
-.presence-count {
-  font-size: clamp(13px, 1.2vw, 19px);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.presence-avatars {
-  display: flex;
-  align-items: center;
-}
-
-.presence-avatar {
-  width: clamp(44px, 4.8vw, 72px);
+.avatar-more {
   aspect-ratio: 1 / 1;
+  justify-content: center;
   border-radius: 50%;
-  border: 2px solid var(--panel);
-  background: #fff;
-  object-fit: cover;
-  box-shadow: 0 1px 3px rgba(120, 100, 70, 0.15);
-}
-
-/* アイコンを少し重ねて並べる */
-.presence-avatar:not(:first-child) {
-  margin-left: clamp(-10px, -0.8vw, -6px);
-}
-
-.legend {
-  display: flex;
-  align-items: center;
-  gap: clamp(8px, 1vw, 14px);
+  background: var(--line);
   color: var(--ink-soft);
-}
-
-.legend-label {
-  font-size: clamp(11px, 1vw, 14px);
+  font-size: clamp(14px, 1.4vw, 22px);
   font-weight: 700;
 }
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.legend-text {
-  font-size: clamp(10px, 0.9vw, 13px);
-}
-
-/* --- ローディング / エラー表示 --- */
 
 .board--loading {
   display: flex;

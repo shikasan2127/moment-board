@@ -1,43 +1,48 @@
-import { useRef } from 'react'
-import type { BoardHour } from '../types'
-import type { ScreenMode } from '../hooks/useScreenCycle'
-import { useAutoScroll } from '../hooks/useAutoScroll'
-import { ScrollPanel } from './ScrollPanel'
-import { ActivityCard } from './ActivityCard'
+import type { BoardColumn } from '../types'
+import { MEMBER_LIMIT } from '../config'
+import { ActivityIcon } from './ActivityIcon'
+import { OngoingCard } from './OngoingCard'
 import { PersonGrid } from './PersonGrid'
 
 interface Props {
-  hour: BoardHour
-  mode: ScreenMode
-  isNow: boolean
+  column: BoardColumn
 }
 
-/** 1時間帯の列。中身は画面モードに応じて「活動＋メンバー」か「在室予測メンバー」を表示する。 */
-export function HourColumn({ hour, mode, isNow }: Props) {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  useAutoScroll(scrollRef)
-
+/**
+ * 1時間帯の列。見出しの下は帯（Timeline が列をまたいで重ねる）のための余白。
+ * 今の列で活動が行われていればその活動を、そうでなければおすすめの活動を出し、下に参加できそうな人を出す。
+ */
+export function HourColumn({ column }: Props) {
+  const showOngoing = column.isNow && column.ongoing.length > 0
   return (
-    <section className={`time-block${isNow ? ' time-block--now' : ''}`}>
-      <header className="time-block-header">
-        <span className="time-block-label">{hour.hour}時</span>
+    <section className={`hour-col${column.isNow ? ' hour-col--now' : ''}`}>
+      <header className="hour-col-header">
+        {column.hour}時{column.isNow && <span className="hour-col-now">（今）</span>}
       </header>
+      <div className="hour-col-band-space" aria-hidden="true" />
 
-      <ScrollPanel ref={scrollRef} className="time-block-scroll">
-        {mode === 'activities' ? (
-          hour.activities.length === 0 ? (
-            <p className="activities-empty">—</p>
-          ) : (
-            <ul className="activity-list">
-              {hour.activities.map((activity) => (
-                <ActivityCard key={activity.id} activity={activity} />
-              ))}
-            </ul>
-          )
+      <div className="hour-col-body">
+        {showOngoing ? (
+          <ul className="ongoing-list">
+            {column.ongoing.map((a) => (
+              <OngoingCard key={a.id} activity={a} />
+            ))}
+          </ul>
         ) : (
-          <PersonGrid people={hour.people} />
+          column.recommended.length > 0 && (
+            <div className="icon-row">
+              {column.recommended.map((a) => (
+                <ActivityIcon key={a.id} activity={a} />
+              ))}
+            </div>
+          )
         )}
-      </ScrollPanel>
+
+        <div className="hour-col-members">
+          <span className="hour-col-members-label">参加できそうな人</span>
+          <PersonGrid people={column.members} max={MEMBER_LIMIT} />
+        </div>
+      </div>
     </section>
   )
 }
